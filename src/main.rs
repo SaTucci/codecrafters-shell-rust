@@ -1,5 +1,8 @@
 #[allow(unused_imports)]
 use std::io::{self, Write};
+use std::env;
+use std::path::Path;
+use is_executable::IsExecutable;
 
 fn main() {
     loop {
@@ -22,7 +25,24 @@ fn main() {
                     io::stdout().flush().unwrap();
                     continue;
                 } else {
-                    println!("{arg}: not found");
+                    let path = env::var("PATH").unwrap();
+                    let dirs: Vec<&str> = path.split(":").collect();
+                    let mut found_exec: bool = false;
+                    for dir in dirs {
+                        let path_str = format!("{}/{}", dir, arg);
+                        let path = Path::new(path_str.as_str());
+
+                        if IsExecutable::is_executable(path) {
+                            println!("{arg} is {}", path.to_str().unwrap());
+                            found_exec = true;
+                            break;
+                        }
+
+                    }
+                    if !found_exec {
+                        println!("{arg}: not found");
+                    }
+
                 }
             }
 
