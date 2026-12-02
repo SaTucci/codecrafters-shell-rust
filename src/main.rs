@@ -22,7 +22,7 @@ fn main() {
                     io::stdout().flush().unwrap();
                     continue;
                 } else {
-                    println!("{arg}: command not found");
+                    println!("{arg}: not found");
                 }
             }
 
