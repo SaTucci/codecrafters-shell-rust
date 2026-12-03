@@ -1,8 +1,33 @@
+mod model;
+
 #[allow(unused_imports)]
 use std::io::{self, Write};
 use std::env;
 use std::path::Path;
-use is_executable::IsExecutable;
+use is_executable::{IsExecutable};
+use std::process::Command;
+
+fn is_in_path(process_name: &str) -> Option<String> {
+    let path_env = env::var("PATH").unwrap();
+    let dirs: Vec<&str> = path_env.split(":").collect();
+    let mut found_exec: bool = false;
+    let mut found_dir: &str = "";
+
+
+    for dir in dirs {
+        found_exec = Path::new(format!("{}/{}", dir, process_name).as_str()).is_executable();
+        if found_exec {
+            found_dir = dir;
+            break;
+        }
+    }
+
+    if found_exec {
+        Some(format!("{}/{}", found_dir, process_name))
+    } else {
+        None
+    }
+}
 
 fn main() {
     loop {
@@ -25,24 +50,16 @@ fn main() {
                     io::stdout().flush().unwrap();
                     continue;
                 } else {
-                    let path = env::var("PATH").unwrap();
-                    let dirs: Vec<&str> = path.split(":").collect();
-                    let mut found_exec: bool = false;
-                    for dir in dirs {
-                        let path_str = format!("{}/{}", dir, arg);
-                        let path = Path::new(path_str.as_str());
 
-                        if IsExecutable::is_executable(path) {
-                            println!("{arg} is {}", path.to_str().unwrap());
-                            found_exec = true;
+                    match is_in_path(arg) {
+                        Some(e) => {
+                            println!("{arg} is {e}");
                             break;
+                        },
+                        None => {
+                            println!("{arg}: not found");
                         }
-
                     }
-                    if !found_exec {
-                        println!("{arg}: not found");
-                    }
-
                 }
             }
 
@@ -65,7 +82,19 @@ fn main() {
             continue;
         }
 
-        println!("{cmd}: command not found");
+        match is_in_path(func) {
+            Some(e) => {
+                let output = Command::new(e)
+                    .args(args)
+                    .output().unwrap().stdout;
+
+                print!("{}", String::from_utf8(output).unwrap());
+            },
+            None => {
+                println!("{cmd}: command not found");
+            }
+        }
+
         io::stdout().flush().unwrap();
     }
 }
