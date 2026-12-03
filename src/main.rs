@@ -43,7 +43,7 @@ fn main() -> io::Result<()> {
 
         if func == String::from("type") {
             for arg in args {
-                if arg == "exit" || arg == "echo" || arg == "type" {
+                if arg == "exit" || arg == "echo" || arg == "type" || arg == "pwd" {
                     println!("{arg} is a shell builtin");
                     io::stdout().flush()?;
                     continue;
