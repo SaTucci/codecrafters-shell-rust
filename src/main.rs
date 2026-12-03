@@ -27,12 +27,12 @@ fn is_in_path(process_name: &str) -> Option<String> {
     }
 }
 
-fn main() {
+fn main() -> io::Result<()> {
     loop {
         print!("$ ");
-        io::stdout().flush().unwrap();
+        io::stdout().flush()?;
         let mut cmd: String = String::new();
-        io::stdin().read_line(&mut cmd).unwrap();
+        io::stdin().read_line(&mut cmd)?;
 
         cmd = cmd.replace("\n", "").trim().to_string();
 
@@ -45,7 +45,7 @@ fn main() {
             for arg in args {
                 if arg == "exit" || arg == "echo" || arg == "type" {
                     println!("{arg} is a shell builtin");
-                    io::stdout().flush().unwrap();
+                    io::stdout().flush()?;
                     continue;
                 } else {
 
@@ -65,7 +65,7 @@ fn main() {
         }
 
         if func == String::from("exit") {
-            break;
+            return Ok(());
         }
 
         if func == String::from("echo") {
@@ -76,23 +76,24 @@ fn main() {
             });
             message = message.trim().to_string();
             println!("{}", message);
-            io::stdout().flush().unwrap();
+            io::stdout().flush()?;
             continue;
         }
 
         match is_in_path(func) {
-            Some(e) => {
-                let output = Command::new(e)
+            Some(_) => {
+                let output = Command::new(func)
                     .args(args)
-                    .output().unwrap().stdout;
+                    .output()?;
 
-                print!("{}", String::from_utf8(output).unwrap());
+                io::stdout().write_all(&output.stdout)?;
+                io::stdout().write_all(&output.stderr)?;
             },
             None => {
                 println!("{cmd}: command not found");
             }
         }
 
-        io::stdout().flush().unwrap();
+        io::stdout().flush()?;
     }
 }
