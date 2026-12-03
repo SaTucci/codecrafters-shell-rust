@@ -83,7 +83,7 @@ fn main() -> io::Result<()> {
         if func == String::from("pwd") {
             let dir = env::current_dir()?.to_str().unwrap().to_string();
             println!("{}", dir);
-            break;
+            continue;
         }
 
         match is_in_path(func) {
@@ -100,9 +100,6 @@ fn main() -> io::Result<()> {
             }
         }
 
-
+        io::stdout().flush()?;
     }
-    io::stdout().flush()?;
-
-    Ok(())
 }
