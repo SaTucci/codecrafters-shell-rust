@@ -44,9 +44,10 @@ fn main() -> io::Result<()> {
 
         let command = get_factory().create(func);
 
-        let message = command.execute(args).unwrap();
-        print!("{}", message);
-
+        match command.execute(args) {
+            Ok(message) => println! ("{}", message),
+            Err(error) => println! ("{}", error),
+        };
         io::stdout().flush()?;
 
         continue;

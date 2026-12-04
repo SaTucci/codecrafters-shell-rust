@@ -2,13 +2,15 @@ use crate::is_in_path;
 use std::collections::HashMap;
 use std::error::Error;
 use std::process::exit;
-use std::{env};
+use std::env;
 use std::process::Command as OsCommand;
 use std::sync::OnceLock;
 
 pub trait Command {
     fn is_built_in(&self) -> bool;
     fn execute(&self, args: Option<Vec<String>>) -> Result<String, Box<dyn Error>>;
+
+    fn prints_to_std(&self) -> bool { true }
 }
 
 #[derive(Default)]
@@ -27,6 +29,9 @@ pub struct TypeCommand {}
 pub struct ExecutableCommand {
     name: String,
 }
+
+#[derive(Default)]
+pub struct CdCommand {}
 
 #[derive(Default)]
 pub struct NotFoundCommand {
@@ -119,6 +124,27 @@ impl Command for TypeCommand {
     }
 }
 
+impl Command for CdCommand {
+    fn is_built_in(&self) -> bool {
+        true
+    }
+
+    fn execute(&self, args: Option<Vec<String>>) -> Result<String, Box<dyn Error>> {
+        let uargs = args.unwrap_or(vec![]);
+
+        if uargs.len() > 1 {
+            return Err("cd: too many arguments".into());
+        }
+
+        let dir = uargs.iter().next().unwrap();
+
+        env::set_current_dir(&dir)?;
+
+        Ok(String::from(""))
+
+    }
+}
+
 type Constructor = fn() -> Box<dyn Command>;
 
 pub struct CommandFactory {
@@ -183,6 +209,8 @@ pub fn get_factory() -> &'static CommandFactory {
         factory.register::<EchoCommand>("echo");
         factory.register::<PwdCommand>("pwd");
         factory.register::<TypeCommand>("type");
+        factory.register::<CdCommand>("cd");
         factory
     })
 }
+
