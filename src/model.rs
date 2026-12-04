@@ -139,8 +139,8 @@ impl Command for CdCommand {
             Ok(_) => {
                 Ok(String::from(""))
             },
-            Err(e) => {
-                Err(format!("cd {dir}: No such file or directory\n").into())
+            Err(_) => {
+                Err(format!("cd: {dir}: No such file or directory\n").into())
             }
         }
 
