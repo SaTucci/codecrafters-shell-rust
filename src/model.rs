@@ -135,9 +135,16 @@ impl Command for CdCommand {
 
         let dir = uargs.iter().next().unwrap();
 
-        env::set_current_dir(&dir)?;
+        match env::set_current_dir(&dir) {
+            Ok(_) => {
+                Ok(String::from(""))
+            },
+            Err(e) => {
+                Err(format!("cd {dir}: No such file or directory\n").into())
+            }
+        }
 
-        Ok(String::from(""))
+
     }
 }
 
