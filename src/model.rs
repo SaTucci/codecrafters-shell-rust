@@ -238,9 +238,33 @@ impl CommandParser {
         let mut acc: String = String::new();
         let mut prev_char: Option<char> = None;
 
+        let mut found_quote: bool = false;
         let mut chars_iter = cleaned_input.chars();
 
         while let Some(t) = chars_iter.next() {
+            if t == '\'' && prev_char.is_some_and(|x| x == '\'') {
+                continue;
+            }
+            // Opening the quote
+            if t == '\'' && prev_char.is_some_and(|x| x != '\'') && !found_quote {
+                prev_char = Some('\'');
+                found_quote = true;
+                continue;
+            }
+            // Closing the quote
+            if t == '\'' && prev_char.is_some_and(|x| x != '\'') && found_quote {
+                prev_char = Some('\'');
+                found_quote = false;
+                cmd_and_args.push(acc.clone());
+                acc.clear();
+                continue;
+            }
+            // Inside single quotes
+            if found_quote {
+                acc.push(t);
+                prev_char = Some(t);
+                continue;
+            }
             if t == ' ' && prev_char.is_some_and(|x| x == ' ') {
                 continue;
             }
