@@ -233,13 +233,40 @@ pub struct CommandParser {}
 
 impl CommandParser {
     pub fn parse_input(input: String) -> (String, Option<Vec<String>>) {
-        let input = input.replace("\n", "").trim().to_string();
+        let cleaned_input = input.trim().to_string();
+        let mut cmd_and_args: Vec<String> = vec![];
+        let mut acc: String = String::new();
+        let mut prev_char: Option<char> = None;
 
-        let mut func_and_args = input.split(" ");
+        let mut chars_iter = cleaned_input.chars();
 
-        let cmd = func_and_args.next().unwrap().to_string();
-        let args: Option<Vec<String>> = Some(func_and_args.map(|x| x.to_string()).collect());
+        while let Some(t) = chars_iter.next() {
+            if t == ' ' && prev_char.is_some_and(|x| x == ' ') {
+                continue;
+            }
+            else if t == ' ' {
+                cmd_and_args.push(acc.clone());
+                acc.clear();
+                prev_char = Some(' ');
 
-        (cmd, args)
+                continue;
+            } else {
+                acc.push(t);
+                prev_char = Some(t);
+            }
+        }
+
+        cmd_and_args.push(acc.clone());
+
+        let mut cmd_args_iter = cmd_and_args.iter();
+
+        let cmd = cmd_args_iter.next().unwrap().to_string();
+
+        if cmd_args_iter.len() > 0 {
+            (cmd, Some(cmd_args_iter.map(|e| e.to_string()).collect()))
+        } else {
+            (cmd, None)
+        }
+
     }
 }
