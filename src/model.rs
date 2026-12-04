@@ -75,7 +75,7 @@ impl Command for PwdCommand {
     }
 
     fn execute(&self, _args: Option<Vec<String>>) -> Result<String, Box<dyn Error>> {
-        Ok(env::current_dir()?.to_str().unwrap().to_string())
+        Ok(env::current_dir()?.to_str().unwrap().to_string() + "\n")
     }
 }
 
