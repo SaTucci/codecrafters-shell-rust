@@ -130,19 +130,29 @@ impl Command for CdCommand {
         let uargs = args.unwrap_or(vec![]);
 
         if uargs.len() > 1 {
-            return Err("cd: too many arguments".into());
+            return Err("cd: too many arguments\n".into());
         }
 
-        let dir = uargs.iter().next().unwrap();
+        let dir = uargs.iter().next();
 
-        match env::set_current_dir(&dir) {
-            Ok(_) => {
+        match dir.map(|s| s.as_str()) {
+            None | Some("~") => {
+                env::set_current_dir(env::var("HOME")?)?;
                 Ok(String::from(""))
             },
-            Err(_) => {
-                Err(format!("cd: {dir}: No such file or directory\n").into())
+            Some(dir) => {
+                match env::set_current_dir(&dir) {
+                    Ok(_) => {
+                        Ok(String::from(""))
+                    },
+                    Err(_) => {
+                        Err(format!("cd: {dir}: No such file or directory\n").into())
+                    }
+                }
             }
         }
+
+
 
 
     }
