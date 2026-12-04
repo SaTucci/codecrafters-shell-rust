@@ -85,7 +85,7 @@ impl Command for NotFoundCommand {
     }
 
     fn execute(&self, _args: Option<Vec<String>>) -> Result<String, Box<dyn Error>> {
-        Ok(format!("{}: command not found", self.name))
+        Ok(format!("{}: command not found\n", self.name))
     }
 }
 
