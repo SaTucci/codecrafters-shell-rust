@@ -1,16 +1,14 @@
 use crate::is_in_path;
 use std::collections::HashMap;
-use std::error::Error;
-use std::process::exit;
 use std::env;
+use std::error::Error;
 use std::process::Command as OsCommand;
+use std::process::exit;
 use std::sync::OnceLock;
 
 pub trait Command {
     fn is_built_in(&self) -> bool;
     fn execute(&self, args: Option<Vec<String>>) -> Result<String, Box<dyn Error>>;
-
-    fn prints_to_std(&self) -> bool { true }
 }
 
 #[derive(Default)]
@@ -71,7 +69,6 @@ impl Command for EchoCommand {
             None => Ok(String::from("") + "\n"),
         }
     }
-
 }
 
 impl Command for PwdCommand {
@@ -141,7 +138,6 @@ impl Command for CdCommand {
         env::set_current_dir(&dir)?;
 
         Ok(String::from(""))
-
     }
 }
 
@@ -186,10 +182,11 @@ impl Command for ExecutableCommand {
 
         match is_in_path(self.name.as_str()) {
             Some(_) => {
-                let output = OsCommand::new(self.name.as_str()).args(args.unwrap()).output()?;
+                let output = OsCommand::new(self.name.as_str())
+                    .args(args.unwrap())
+                    .output()?;
                 message = message + &String::from_utf8(output.stdout)?;
                 message = message + &String::from_utf8(output.stderr)?;
-
             }
             None => {
                 message = format!("{}: command not found", self.name);
@@ -213,4 +210,3 @@ pub fn get_factory() -> &'static CommandFactory {
         factory
     })
 }
-
