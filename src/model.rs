@@ -4,6 +4,7 @@ use std::error::Error;
 use std::process::exit;
 use std::{env};
 use std::process::Command as OsCommand;
+use std::sync::OnceLock;
 
 pub trait Command {
     fn is_built_in(&self) -> bool;
@@ -61,8 +62,8 @@ impl Command for EchoCommand {
 
     fn execute(&self, args: Option<Vec<String>>) -> Result<String, Box<dyn Error>> {
         match args {
-            Some(a) => Ok(a.join(" ")),
-            None => Ok(String::from("")),
+            Some(a) => Ok(a.join(" ") + "\n"),
+            None => Ok(String::from("") + "\n"),
         }
     }
 
@@ -95,8 +96,12 @@ impl Command for TypeCommand {
 
     fn execute(&self, args: Option<Vec<String>>) -> Result<String, Box<dyn Error>> {
         let mut message = String::new();
+        let factory = get_factory();
+
         for arg in args.unwrap() {
-            if arg == "exit" || arg == "echo" || arg == "type" || arg == "pwd" {
+            let cmd = factory.create(arg.as_str());
+
+            if cmd.is_built_in() {
                 message.push_str(format!("{arg} is a shell builtin\n").as_str());
                 continue;
             } else {
@@ -167,4 +172,17 @@ impl Command for ExecutableCommand {
 
         Ok(message)
     }
+}
+
+static FACTORY: OnceLock<CommandFactory> = OnceLock::new();
+
+pub fn get_factory() -> &'static CommandFactory {
+    FACTORY.get_or_init(|| {
+        let mut factory = CommandFactory::new();
+        factory.register::<ExitCommand>("exit");
+        factory.register::<EchoCommand>("echo");
+        factory.register::<PwdCommand>("pwd");
+        factory.register::<TypeCommand>("type");
+        factory
+    })
 }

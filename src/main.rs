@@ -1,6 +1,5 @@
 mod model;
-
-use crate::model::{CommandFactory, EchoCommand, ExitCommand, PwdCommand, TypeCommand};
+use crate::model::get_factory;
 
 use is_executable::IsExecutable;
 use std::env;
@@ -43,17 +42,10 @@ fn main() -> io::Result<()> {
         let func = func_and_args.next().unwrap();
         let args: Option<Vec<String>> = Some(func_and_args.map(|x| x.to_string()).collect());
 
-        let mut factory = CommandFactory::new();
-
-        factory.register::<EchoCommand>("echo");
-        factory.register::<TypeCommand>("type");
-        factory.register::<ExitCommand>("exit");
-        factory.register::<PwdCommand>("pwd");
-
-        let command = factory.create(func);
+        let command = get_factory().create(func);
 
         let message = command.execute(args).unwrap();
-        println!("{}", message);
+        print!("{}", message);
 
         io::stdout().flush()?;
 
