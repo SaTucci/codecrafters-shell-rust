@@ -227,3 +227,19 @@ pub fn get_factory() -> &'static CommandFactory {
         factory
     })
 }
+
+
+pub struct CommandParser {}
+
+impl CommandParser {
+    pub fn parse_input(input: String) -> (String, Option<Vec<String>>) {
+        let input = input.replace("\n", "").trim().to_string();
+
+        let mut func_and_args = input.split(" ");
+
+        let cmd = func_and_args.next().unwrap().to_string();
+        let args: Option<Vec<String>> = Some(func_and_args.map(|x| x.to_string()).collect());
+
+        (cmd, args)
+    }
+}

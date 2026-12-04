@@ -1,5 +1,5 @@
 mod model;
-use crate::model::get_factory;
+use crate::model::{get_factory, CommandParser};
 
 use is_executable::IsExecutable;
 use std::env;
@@ -32,17 +32,12 @@ fn main() -> io::Result<()> {
     loop {
         print!("$ ");
         io::stdout().flush()?;
+
         let mut cmd: String = String::new();
         io::stdin().read_line(&mut cmd)?;
 
-        cmd = cmd.replace("\n", "").trim().to_string();
-
-        let mut func_and_args = cmd.split(" ");
-
-        let func = func_and_args.next().unwrap();
-        let args: Option<Vec<String>> = Some(func_and_args.map(|x| x.to_string()).collect());
-
-        let command = get_factory().create(func);
+        let (func, args) = CommandParser::parse_input(cmd);
+        let command = get_factory().create(func.as_str());
 
         match command.execute(args) {
             Ok(message) => print!("{}", message),
