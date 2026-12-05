@@ -310,7 +310,7 @@ impl CommandParser {
         }
 
         if !acc.is_empty() {
-            cmd_and_args.push(acc.clone());cmd_and_args.push(acc.clone())
+            cmd_and_args.push(acc.clone());
         }
 
 
