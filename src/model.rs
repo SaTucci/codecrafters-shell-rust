@@ -262,10 +262,7 @@ impl CommandParser {
         let mut prev_char: Option<char> = None;
 
         let mut found_quote: bool = false;
-        let mut chars_iter = cleaned_input.chars();
-
-
-
+        let mut chars_iter = cleaned_input.chars().peekable();
 
 
         while let Some(t) = chars_iter.next() {
@@ -297,6 +294,9 @@ impl CommandParser {
                 continue;
             }
             else if t == ' ' {
+                if acc.is_empty() { // Awful hack
+                    continue;
+                }
                 cmd_and_args.push(acc.clone());
                 acc.clear();
                 prev_char = Some(' ');
