@@ -309,7 +309,10 @@ impl CommandParser {
             }
         }
 
-        cmd_and_args.push(acc.clone());
+        if !acc.is_empty() {
+            cmd_and_args.push(acc.clone());cmd_and_args.push(acc.clone())
+        }
+
 
         let mut cmd_args_iter = cmd_and_args.iter();
 
