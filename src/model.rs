@@ -232,8 +232,31 @@ pub fn get_factory() -> &'static CommandFactory {
 pub struct CommandParser {}
 
 impl CommandParser {
+    fn clean_concatenated_quotes(input: String) -> String {
+        let mut iter = input.chars().peekable();
+        let mut result = String::new();
+
+        while let Some( t) = iter.next() {
+            match iter.peek() {
+                Some(v) => {
+                    if t == '\'' && t == *v {
+                        iter.next(); // Go to c and continue
+                        continue;
+                    }
+
+                    result.push(t);
+                },
+                None => {
+                    result.push(t);
+                }
+            };
+        };
+
+        result
+    }
+
     pub fn parse_input(input: String) -> (String, Option<Vec<String>>) {
-        let cleaned_input = input.trim().to_string();
+        let cleaned_input = Self::clean_concatenated_quotes(input.trim().to_string());
         let mut cmd_and_args: Vec<String> = vec![];
         let mut acc: String = String::new();
         let mut prev_char: Option<char> = None;
@@ -241,8 +264,13 @@ impl CommandParser {
         let mut found_quote: bool = false;
         let mut chars_iter = cleaned_input.chars();
 
+
+
+
+
         while let Some(t) = chars_iter.next() {
             if t == '\'' && prev_char.is_some_and(|x| x == '\'') {
+                prev_char = Some('W'); // Special char for '' quoutes
                 continue;
             }
             // Opening the quote
@@ -252,7 +280,7 @@ impl CommandParser {
                 continue;
             }
             // Closing the quote
-            if t == '\'' && prev_char.is_some_and(|x| x != '\'') && found_quote {
+            if t == '\'' &&     prev_char.is_some_and(|x| x != '\'') && found_quote {
                 prev_char = Some('\'');
                 found_quote = false;
                 cmd_and_args.push(acc.clone());
