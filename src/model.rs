@@ -295,6 +295,7 @@ impl CommandParser {
             }
             else if t == ' ' {
                 if acc.is_empty() { // Awful hack
+                    prev_char = Some(' ');
                     continue;
                 }
                 cmd_and_args.push(acc.clone());
