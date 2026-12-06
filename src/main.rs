@@ -37,7 +37,6 @@ fn main() -> io::Result<()> {
         io::stdin().read_line(&mut cmd)?;
 
         let parsed_command = CommandParser::parse_input(cmd);
-        println!("{:?}", parsed_command);
         let command = get_factory().create(parsed_command.command.as_str());
 
         match command.execute(Some(parsed_command.args)) {
