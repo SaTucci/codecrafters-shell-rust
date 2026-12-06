@@ -276,13 +276,13 @@ impl CommandParser {
 
     fn get_args(input: &String) -> String {
         let args: String;
-        if input.starts_with('\'') {
-            args = input[1..].chars().skip_while(|&x| x != '\'').skip(2).collect();
-        } else if input.starts_with('"') {
-            args = Self::escape(&(input[1..].chars().skip_while(|&x| x != '"').skip(2).collect()));
-        } else {
+        // if input.starts_with('\'') {
+        //     args = input[1..].chars().skip_while(|&x| x != '\'').skip(2).collect();
+        // } else if input.starts_with('"') {
+        //     args = Self::escape(&(input[1..].chars().skip_while(|&x| x != '"').skip(2).collect()));
+        // } else {
             args = input.chars().skip_while(|x| x != &' ').skip(1).collect();
-        }
+        // }
 
         args.trim().to_string()
     }
