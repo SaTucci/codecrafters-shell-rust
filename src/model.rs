@@ -231,6 +231,11 @@ pub fn get_factory() -> &'static CommandFactory {
 
 pub struct CommandParser {}
 
+pub struct ParsedCommand {
+    pub command: String,
+    pub args: Vec<String>,
+}
+
 impl CommandParser {
     fn clean_concatenated_quotes(input: String) -> String {
         let mut iter = input.chars().peekable();
@@ -277,7 +282,7 @@ impl CommandParser {
                 continue;
             }
             // Closing the quote
-            if t == '\'' &&     prev_char.is_some_and(|x| x != '\'') && found_quote {
+            if t == '\'' && prev_char.is_some_and(|x| x != '\'') && found_quote {
                 prev_char = Some('\'');
                 found_quote = false;
                 cmd_and_args.push(acc.clone());
@@ -292,8 +297,7 @@ impl CommandParser {
             }
             if t == ' ' && prev_char.is_some_and(|x| x == ' ') {
                 continue;
-            }
-            else if t == ' ' {
+            } else if t == ' ' {
                 if acc.is_empty() { // Awful hack
                     prev_char = Some(' ');
                     continue;
@@ -323,6 +327,80 @@ impl CommandParser {
         } else {
             (cmd, None)
         }
+    }
 
+    fn get_command(input: &String) -> String {
+        input.chars().take_while(|&x| x != ' ').collect()
+    }
+
+    fn get_args(input: &String) -> String {
+        let args: String = input.chars().skip_while(|x| x != &' ').skip(1).collect();
+
+        args.trim().to_string()
+    }
+
+    pub fn parse_input_2(input: String) -> ParsedCommand {
+        let command = Self::get_command(&input);
+        let raw_args = Self::get_args(&input);
+        let mut acc: String = String::new();
+        let mut args: Vec<String> = vec![];
+        // echo que   tal "hola    '' desde aca a""a " hello '    ''' a
+        // que tal hola    '' desde aca aa  hello      a
+
+        // echo que   tal 'hola    "" desde aca a''a " hello '    '' a
+        // que tal hola    "" desde aca aa " hello   a
+        let mut in_qoute_mode = false;
+        let mut in_double_quote_mode = false;
+        let mut itr = raw_args.chars();
+
+        while let Some(t) = itr.next() {
+            if t == '\'' && !in_qoute_mode && !in_double_quote_mode {
+                in_qoute_mode = true;
+                continue;
+            }
+
+            if t == '\'' && in_qoute_mode && !in_double_quote_mode {
+                in_qoute_mode = false;
+                continue;
+            }
+
+            if in_qoute_mode && !in_double_quote_mode {
+                acc.push(t);
+                continue;
+            }
+
+            if t == '\"' && !in_double_quote_mode && !in_qoute_mode {
+                in_double_quote_mode = true;
+                continue;
+            }
+
+            if t == '\"' && in_double_quote_mode && !in_qoute_mode {
+                in_double_quote_mode = false;
+                continue;
+            }
+
+            if in_double_quote_mode && !in_qoute_mode {
+                acc.push(t);
+                continue;
+            }
+
+            if t == ' ' {
+                if !acc.is_empty() {
+                    args.push(acc.clone());
+                    acc.clear();
+
+                }
+                continue;
+            }
+            acc.push(t);
+        }
+
+        args.push(acc);
+
+        ParsedCommand{
+            command,
+            args,
+
+        }
     }
 }

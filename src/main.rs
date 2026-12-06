@@ -36,10 +36,10 @@ fn main() -> io::Result<()> {
         let mut cmd: String = String::new();
         io::stdin().read_line(&mut cmd)?;
 
-        let (func, args) = CommandParser::parse_input(cmd);
-        let command = get_factory().create(func.as_str());
+        let parsed_command = CommandParser::parse_input_2(cmd);
+        let command = get_factory().create(parsed_command.command.as_str());
 
-        match command.execute(args) {
+        match command.execute(Some(parsed_command.args)) {
             Ok(message) => print!("{}", message),
             Err(error) => print!("{}", error),
         };
