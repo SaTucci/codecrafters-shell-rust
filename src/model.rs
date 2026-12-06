@@ -260,6 +260,9 @@ impl CommandParser {
         let mut itr = raw_args.chars();
 
         while let Some(t) = itr.next() {
+            if t == '\\' {
+                continue;
+            }
             if t == '\'' && !in_qoute_mode && !in_double_quote_mode {
                 in_qoute_mode = true;
                 continue;
