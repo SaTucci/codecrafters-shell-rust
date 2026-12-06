@@ -237,98 +237,6 @@ pub struct ParsedCommand {
 }
 
 impl CommandParser {
-    fn clean_concatenated_quotes(input: String) -> String {
-        let mut iter = input.chars().peekable();
-        let mut result = String::new();
-
-        while let Some( t) = iter.next() {
-            match iter.peek() {
-                Some(v) => {
-                    if t == '\'' && t == *v {
-                        iter.next(); // Go to c and continue
-                        continue;
-                    }
-
-                    result.push(t);
-                },
-                None => {
-                    result.push(t);
-                }
-            };
-        };
-
-        result
-    }
-
-    pub fn parse_input(input: String) -> (String, Option<Vec<String>>) {
-        let cleaned_input = Self::clean_concatenated_quotes(input.trim().to_string());
-        let mut cmd_and_args: Vec<String> = vec![];
-        let mut acc: String = String::new();
-        let mut prev_char: Option<char> = None;
-
-        let mut found_quote: bool = false;
-        let mut chars_iter = cleaned_input.chars().peekable();
-
-
-        while let Some(t) = chars_iter.next() {
-            if t == '\'' && prev_char.is_some_and(|x| x == '\'') {
-                prev_char = Some('W'); // Special char for '' quoutes
-                continue;
-            }
-            // Opening the quote
-            if t == '\'' && prev_char.is_some_and(|x| x != '\'') && !found_quote {
-                prev_char = Some('\'');
-                found_quote = true;
-                continue;
-            }
-            // Closing the quote
-            if t == '\'' && prev_char.is_some_and(|x| x != '\'') && found_quote {
-                prev_char = Some('\'');
-                found_quote = false;
-                cmd_and_args.push(acc.clone());
-                acc.clear();
-                continue;
-            }
-            // Inside single quotes
-            if found_quote {
-                acc.push(t);
-                prev_char = Some(t);
-                continue;
-            }
-            if t == ' ' && prev_char.is_some_and(|x| x == ' ') {
-                continue;
-            } else if t == ' ' {
-                if acc.is_empty() { // Awful hack
-                    prev_char = Some(' ');
-                    continue;
-                }
-                cmd_and_args.push(acc.clone());
-                acc.clear();
-                prev_char = Some(' ');
-
-                continue;
-            } else {
-                acc.push(t);
-                prev_char = Some(t);
-            }
-        }
-
-        if !acc.is_empty() {
-            cmd_and_args.push(acc.clone());
-        }
-
-
-        let mut cmd_args_iter = cmd_and_args.iter();
-
-        let cmd = cmd_args_iter.next().unwrap().to_string();
-
-        if cmd_args_iter.len() > 0 {
-            (cmd, Some(cmd_args_iter.map(|e| e.to_string()).collect()))
-        } else {
-            (cmd, None)
-        }
-    }
-
     fn get_command(input: &String) -> String {
         let cmd: String = input.chars().take_while(|&x| x != ' ').collect();
 
@@ -341,7 +249,7 @@ impl CommandParser {
         args.trim().to_string()
     }
 
-    pub fn parse_input_2(input: String) -> ParsedCommand {
+    pub fn parse_input(input: String) -> ParsedCommand {
         let command = Self::get_command(&input);
         let raw_args = Self::get_args(&input);
         let mut acc: String = String::new();
