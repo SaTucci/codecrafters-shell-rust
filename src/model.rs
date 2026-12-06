@@ -231,6 +231,7 @@ pub fn get_factory() -> &'static CommandFactory {
 
 pub struct CommandParser {}
 
+#[derive(Debug)]
 pub struct ParsedCommand {
     pub command: String,
     pub args: Vec<String>,
@@ -250,7 +251,12 @@ impl CommandParser {
     }
 
     fn get_args(input: &String) -> String {
-        let args: String = input.chars().skip_while(|x| x != &' ').skip(1).collect();
+        let args: String;
+        if input.starts_with('\'') || input.starts_with('"') {
+            args = input[1..].chars().skip_while(|&x| x != '\'').skip(2).collect();
+        } else {
+            args = input.chars().skip_while(|x| x != &' ').skip(1).collect();
+        }
 
         args.trim().to_string()
     }
