@@ -38,7 +38,6 @@ fn main() -> io::Result<()> {
 
         let parsed_command = CommandParser::parse_input(cmd);
         let command = get_factory().create(parsed_command.command.as_str());
-
         match command.execute(Some(parsed_command.args)) {
             Ok(message) => print!("{}", message),
             Err(error) => print!("{}", error),

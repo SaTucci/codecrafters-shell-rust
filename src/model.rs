@@ -252,12 +252,34 @@ impl CommandParser {
         cmd.replace('\n', "")
     }
 
+    fn escape(input: &String) -> String {
+        let valid_double_quote_scapes = vec![
+            '"', '\\', '$', '`', 'n'
+        ];
+
+        let mut acc: String = String::new();
+        let mut it = input.chars().peekable();
+
+        while let Some(c) = it.next() {
+            if c == '\\' && valid_double_quote_scapes.contains(it.peek().unwrap()) {
+                acc.push(it.next().unwrap());
+                continue;
+            }
+            acc.push(c);
+        };
+
+        acc
+
+
+
+    }
+
     fn get_args(input: &String) -> String {
         let args: String;
         if input.starts_with('\'') {
             args = input[1..].chars().skip_while(|&x| x != '\'').skip(2).collect();
         } else if input.starts_with('"') {
-            args = input[1..].chars().skip_while(|&x| x != '"').skip(2).collect();
+            args = Self::escape(&(input[1..].chars().skip_while(|&x| x != '"').skip(2).collect()));
         } else {
             args = input.chars().skip_while(|x| x != &' ').skip(1).collect();
         }
@@ -274,7 +296,7 @@ impl CommandParser {
         let mut in_qoute_mode = false;
         let mut in_double_quote_mode = false;
         let mut itr = raw_args.chars().peekable();
-        let valid_double_qoute_scapes = vec![
+        let valid_double_quote_scapes = vec![
             '"', '\\', '$', '`', 'n'
         ];
 
@@ -312,7 +334,7 @@ impl CommandParser {
             }
 
             if in_double_quote_mode && !in_qoute_mode {
-                if t == '\\' && valid_double_qoute_scapes.contains(itr.peek().unwrap()) {
+                if t == '\\' && valid_double_quote_scapes.contains(itr.peek().unwrap()) {
                     acc.push(itr.next().unwrap());
                     continue;
                 }
