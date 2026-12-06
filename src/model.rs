@@ -258,6 +258,9 @@ impl CommandParser {
         let mut in_qoute_mode = false;
         let mut in_double_quote_mode = false;
         let mut itr = raw_args.chars().peekable();
+        let valid_double_qoute_scapes = vec![
+            '"', '\\', '$', '`', 'n'
+        ];
 
         while let Some(t) = itr.next() {
             if t == '\\' && !in_double_quote_mode && !in_qoute_mode {
@@ -293,6 +296,10 @@ impl CommandParser {
             }
 
             if in_double_quote_mode && !in_qoute_mode {
+                if t == '\\' && valid_double_qoute_scapes.contains(itr.peek().unwrap()) {
+                    acc.push(itr.next().unwrap());
+                    continue;
+                }
                 acc.push(t);
                 continue;
             }
