@@ -244,7 +244,7 @@ impl CommandParser {
         if input.starts_with('\'')  {
             cmd = input[1..].chars().take_while(|c| c != &'\'').collect();
         } else if input.starts_with('"') {
-            cmd = input[1..].chars().take_while(|c| c != &'"').collect();
+            cmd = Self::escape(&input[1..].chars().take_while(|c| c != &'"').collect());
         } else {
             cmd = input.chars().take_while(|&x| x != ' ').collect();
         }
