@@ -238,10 +238,10 @@ pub struct ParsedCommand {
 
 impl CommandParser {
     fn get_command(input: &String) -> String {
-        let mut cmd: String = String::new();
+        let cmd: String;
 
         if input.starts_with('\'') || input.starts_with('"') {
-            cmd = input[1..].chars().take_while(|c| (c != &'"' && c != &'\'')).collect();
+            cmd = input[1..].chars().take_while(|c| c != &'"' && c != &'\'').collect();
         } else {
             cmd = input.chars().take_while(|&x| x != ' ').collect();
         }
