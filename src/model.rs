@@ -241,8 +241,10 @@ impl CommandParser {
     fn get_command(input: &String) -> String {
         let cmd: String;
 
-        if input.starts_with('\'') || input.starts_with('"') {
-            cmd = input[1..].chars().take_while(|c| c != &'"' && c != &'\'').collect();
+        if input.starts_with('\'')  {
+            cmd = input[1..].chars().take_while(|c| c != &'\'').collect();
+        } else if input.starts_with('"') {
+            cmd = input[1..].chars().take_while(|c| c != &'\'').collect();
         } else {
             cmd = input.chars().take_while(|&x| x != ' ').collect();
         }
@@ -252,8 +254,10 @@ impl CommandParser {
 
     fn get_args(input: &String) -> String {
         let args: String;
-        if input.starts_with('\'') || input.starts_with('"') {
+        if input.starts_with('\'') {
             args = input[1..].chars().skip_while(|&x| x != '\'').skip(2).collect();
+        } else if input.starts_with('"') {
+            args = input[1..].chars().skip_while(|&x| x != '\"').skip(2).collect();
         } else {
             args = input.chars().skip_while(|x| x != &' ').skip(1).collect();
         }
