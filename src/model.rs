@@ -254,11 +254,7 @@ impl CommandParser {
         let raw_args = Self::get_args(&input);
         let mut acc: String = String::new();
         let mut args: Vec<String> = vec![];
-        // echo que   tal "hola    '' desde aca a""a " hello '    ''' a
-        // que tal hola    '' desde aca aa  hello      a
 
-        // echo que   tal 'hola    "" desde aca a''a " hello '    '' a
-        // que tal hola    "" desde aca aa " hello   a
         let mut in_qoute_mode = false;
         let mut in_double_quote_mode = false;
         let mut itr = raw_args.chars();
