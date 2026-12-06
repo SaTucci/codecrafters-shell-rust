@@ -330,7 +330,9 @@ impl CommandParser {
     }
 
     fn get_command(input: &String) -> String {
-        input.chars().take_while(|&x| x != ' ').collect()
+        let cmd: String = input.chars().take_while(|&x| x != ' ').collect();
+
+        cmd.replace('\n', "")
     }
 
     fn get_args(input: &String) -> String {
