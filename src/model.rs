@@ -244,7 +244,7 @@ impl CommandParser {
         if input.starts_with('\'')  {
             cmd = input[1..].chars().take_while(|c| c != &'\'').collect();
         } else if input.starts_with('"') {
-            cmd = input[1..].chars().take_while(|c| c != &'\'').collect();
+            cmd = input[1..].chars().take_while(|c| c != &'"').collect();
         } else {
             cmd = input.chars().take_while(|&x| x != ' ').collect();
         }
@@ -257,7 +257,7 @@ impl CommandParser {
         if input.starts_with('\'') {
             args = input[1..].chars().skip_while(|&x| x != '\'').skip(2).collect();
         } else if input.starts_with('"') {
-            args = input[1..].chars().skip_while(|&x| x != '\"').skip(2).collect();
+            args = input[1..].chars().skip_while(|&x| x != '"').skip(2).collect();
         } else {
             args = input.chars().skip_while(|x| x != &' ').skip(1).collect();
         }
