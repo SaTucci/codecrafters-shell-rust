@@ -260,7 +260,7 @@ impl CommandParser {
         let mut itr = raw_args.chars().peekable();
 
         while let Some(t) = itr.next() {
-            if t == '\\' && (!in_double_quote_mode || !in_qoute_mode) {
+            if t == '\\' && !in_double_quote_mode && !in_qoute_mode {
                 let nxt = itr.next().unwrap(); // Assume for now \ cannot be the end of a command
 
                 acc.push(nxt);
